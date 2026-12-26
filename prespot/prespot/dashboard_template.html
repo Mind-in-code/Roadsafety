@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PreSpot · near-miss hotspot map</title>
+<style>
+:root{
+  --bg:#0f131a; --panel:#161b24; --panel2:#1c2230; --line:#2a3242; --ink:#e9ecf2; --muted:#8b93a7; --dim:#5c6478;
+  --hot:#ff5a36; --warm:#ffb020; --blue:#5b8cff; --violet:#c06cff; --green:#3ccf7a; --grey:#3a4150;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line);height:58px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:.2px}
+.logo i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 50% 50%,var(--hot) 0 30%,transparent 31%),radial-gradient(circle,transparent 0 52%,var(--hot) 53% 62%,transparent 63%);display:inline-block}
+.tag{color:var(--muted);font-size:13px}
+nav{margin-left:auto;display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+nav button{background:none;border:0;color:var(--muted);padding:6px 14px;border-radius:7px;font:inherit;cursor:pointer}
+nav button.on{background:var(--panel2);color:var(--ink)}
+main{height:calc(100% - 58px)}
+.tab{display:none;height:100%}
+.tab.on{display:flex}
+#mapwrap{flex:1;position:relative;min-width:0}
+canvas#map{width:100%;height:100%;display:block;cursor:crosshair}
+.legend{position:absolute;left:16px;bottom:14px;background:rgba(22,27,36,.92);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--muted);max-width:430px;min-width:320px}
+.legend .bar{height:8px;border-radius:4px;margin:6px 0 3px;background:linear-gradient(90deg,#363d4c 0 70%,#8c7436 70% 85%,#f59f00 85% 95%,#ff3d2e 95%)}
+.legend .row{display:flex;justify-content:space-between}
+.banner{position:absolute;left:16px;top:14px;right:16px;display:flex;gap:10px;flex-wrap:wrap;pointer-events:none}
+.chip{background:rgba(22,27,36,.92);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--muted)}
+.chip b{color:var(--ink)}
+.toast{position:absolute;right:16px;bottom:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast div{background:#2a1a14;border:1px solid #6b2d1c;color:#ffd2c4;padding:9px 12px;border-radius:10px;font-size:12.5px;max-width:360px;animation:pop .3s ease}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+aside{width:400px;border-left:1px solid var(--line);background:var(--panel);overflow-y:auto;padding:16px 18px 30px}
+h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);margin:20px 0 8px;font-weight:600}
+h3:first-child{margin-top:0}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;padding:7px 4px;border-radius:6px;cursor:pointer;line-height:1.2}
+.seg button.on{background:var(--panel2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{flex:1;accent-color:var(--hot)}
+.play{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;font-size:13px}
+.daybig{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.daybig small{font-size:13px;color:var(--muted);font-weight:500;margin-left:6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .v{font-size:20px;font-weight:700}
+.kpi .l{font-size:11.5px;color:var(--muted)}
+.list{display:flex;flex-direction:column;gap:4px}
+.item{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:7px 9px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.item:hover{background:var(--panel2)}
+.item.sel{border-color:var(--hot);background:#241a18}
+.item .n{color:var(--dim);font-size:12px;text-align:right}
+.item .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .t small{display:block;color:var(--muted);font-size:11.5px}
+.item .s{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);text-align:right}
+.conf{height:4px;border-radius:2px;background:var(--line);margin-top:3px;width:64px}
+.conf i{display:block;height:100%;border-radius:2px;background:var(--hot)}
+.detail{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.detail h4{margin:0 0 2px;font-size:15px}
+.detail .sub{color:var(--muted);font-size:12px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12.5px}
+.grid2 span{color:var(--muted)}
+.grid2 b{font-weight:600;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;margin:2px 4px 2px 0;border:1px solid var(--line);color:var(--muted)}
+.pill.hot{border-color:#6b2d1c;color:#ffb39e;background:#2a1a14}
+.pill.ok{border-color:#1f5236;color:#8ee6b0;background:#13261c}
+canvas.spark{width:100%;height:56px;display:block;margin-top:10px}
+.alerts .a{background:#2a1a14;border:1px solid #6b2d1c;border-radius:9px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;cursor:pointer}
+.alerts .a b{color:#ffb39e}
+.note{color:var(--dim);font-size:11.5px;margin-top:8px}
+/* evidence */
+#evidence{overflow-y:auto;display:none;padding:26px 34px 50px;flex-direction:column;gap:22px}
+#evidence.on{display:flex}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .v{font-size:30px;font-weight:750;letter-spacing:-.6px}
+.card .l{color:var(--muted);font-size:12.5px}
+.fig{background:#fff;border-radius:12px;padding:14px;max-width:1150px}
+.fig img{width:100%;display:block}
+.ev h2{font-size:18px;margin:6px 0 2px}
+.ev p{color:var(--muted);max-width:900px;margin:0}
+/* live */
+#live{display:none;padding:26px 34px;gap:24px}
+#live.on{display:flex}
+#live .col{flex:1;min-width:0}
+.feed{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:200px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.feed div{padding:6px 4px;border-bottom:1px solid var(--line)}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--dim)}
+.status.on i{background:var(--green);box-shadow:0 0 0 4px rgba(60,207,122,.15)}
+code{background:var(--panel2);padding:1px 6px;border-radius:5px}
+#caption{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:rgba(15,19,26,.94);border:1px solid #ff5a36;color:#fff;font-size:22px;font-weight:600;padding:12px 22px;border-radius:12px;max-width:80%;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i>PreSpot</div>
+  <div class="tag">Black spots, found from near-misses before anyone dies</div>
+  <nav>
+    <button data-tab="map" class="on">Hotspot map</button>
+    <button data-tab="evidence">Evidence</button>
+    <button data-tab="live">Live field kit</button>
+  </nav>
+</header>
+<main>
+  <section id="map-tab" class="tab on">
+    <div id="mapwrap">
+      <canvas id="map"></canvas>
+      <div class="banner" id="banner"></div>
+      <div class="legend" id="legend"></div>
+      <div class="toast" id="toast"></div>
+      <div id="caption"></div>
+    </div>
+    <aside>
+      <h3>What the map shows</h3>
+      <div class="seg" id="views">
+        <button data-v="prespot" class="on">PreSpot<br><small>near-misses</small></button>
+        <button data-v="history">Crash<br><small>history</small></button>
+        <button data-v="morth">MoRTH<br><small>black spots</small></button>
+        <button data-v="truth">Truth<br><small>simulation</small></button>
+      </div>
+      <h3>Fleet data so far</h3>
+      <div class="slider">
+        <button class="play" id="play" title="Play">▶</button>
+        <input type="range" id="day" min="1" max="120" value="30">
+      </div>
+      <div class="daybig" id="daybig"></div>
+      <h3>This list vs the truth</h3>
+      <div class="kpis" id="kpis"></div>
+      <div id="alertsbox"></div>
+      <h3 id="listtitle">Top hotspots</h3>
+      <div class="list" id="list"></div>
+      <h3>Selected road</h3>
+      <div id="detail" class="detail"><div class="sub">Click a road on the map or a row above.</div></div>
+      <div class="note">Simulated city: 20 × 14 street grid, about 190 km of road, 250 delivery riders. Truth comes from the simulator and is never used by PreSpot.</div>
+    </aside>
+  </section>
+
+  <section id="evidence" class="tab"></section>
+
+  <section id="live" class="tab">
+    <div class="col">
+      <h3>Robot car → Raspberry Pi → this map</h3>
+      <p class="status" id="livestatus"><i></i><span>Not connected</span></p>
+      <p class="tag" style="max-width:620px">When this page is served by <code>python -m prespot.server</code> (on the Raspberry Pi or a laptop), the ESP32 robot car posts each near-miss it detects (time-to-collision under 1.5 s, followed by a hard stop). Events appear here and are added to the hotspot map on the road set as the car's test track.</p>
+      <div class="feed" id="feed"><div style="color:var(--dim)">Waiting for events…</div></div>
+    </div>
+    <div class="col">
+      <h3>Roadside beacon</h3>
+      <p class="tag" style="max-width:520px">Once a road is flagged, the cheapest first fix is a vehicle-activated warning: the Arduino beacon senses an approaching vehicle (IR) and flashes LEDs, or a 12 V lamp through the relay. Firmware and wiring are in <code>hardware/</code>.</p>
+      <div class="kpis" id="livekpis"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const PRESPOT = /*__PRESPOT_DATA__*/null;
+const C = PRESPOT.city, R = PRESPOT.results;
+const S = C.segments, N = S.length, K = C.k, DAYS = C.days;
+const state = {view:"prespot", day:30, sel:null, playing:false, live:{}, dots:true};
+
+// ---------- helpers
+const $ = s => document.querySelector(s);
+const fmt = (x, d=0) => Number(x).toLocaleString("en-IN", {maximumFractionDigits:d, minimumFractionDigits:d});
+function rng(seed){ let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function sumTo(arr, d, from=0){ let s=0; for(let i=from;i<d;i++) s+=arr[i]; return s; }
+const truthRank = [...S.keys()].sort((a,b)=>S[b].truth-S[a].truth);
+const truthTop = new Set(truthRank.slice(0,K));
+const morthSet = new Set(C.morth);
+
+function metric(i){
+  const d = state.day;
+  if (state.view==="prespot") return C.scores[i][d-1] + (state.live[i]||0)*0.5;
+  if (state.view==="history") return S[i].crash3 + S[i].serious3*0.01;
+  if (state.view==="morth") return morthSet.has(i) ? 1 + S[i].serious3 : 0;
+  return S[i].truth;
+}
+function ranking(){
+  const idx=[...S.keys()];
+  const m = idx.map(metric);
+  idx.sort((a,b)=>m[b]-m[a] || a-b);
+  return {idx, m};
+}
+
+// ---------- map
+const cv = $("#map"), ctx = cv.getContext("2d");
+let T = {s:1, ox:0, oy:0};
+const xs = S.flatMap(s=>[s.a[0],s.b[0]]), ys = S.flatMap(s=>[s.a[1],s.b[1]]);
+const bx=[Math.min(...xs),Math.max(...xs)], by=[Math.min(...ys),Math.max(...ys)];
+function resize(){
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio||1;
+  cv.width = r.width*dpr; cv.height = r.height*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pad = 70, w=r.width-2*pad, h=r.height-2*pad-40;
+  T.s = Math.min(w/(bx[1]-bx[0]), h/(by[1]-by[0]));
+  T.ox = pad + (w - (bx[1]-bx[0])*T.s)/2 - bx[0]*T.s;
+  T.oy = pad + 40 + (h - (by[1]-by[0])*T.s)/2 + by[1]*T.s;
+  draw();
+}
+const P = p => [T.ox + p[0]*T.s, T.oy - p[1]*T.s];
+
+function colorFor(rankPct, view){
+  // rankPct 0 = top
+  if (view==="morth") return null;
+  if (rankPct < K/N) return "#ff3d2e";
+  if (rankPct < 0.15) return "#f59f00";
+  if (rankPct < 0.30) return "#8c7436";
+  return "#363d4c";
+}
+const width = c => c==="arterial"?5.5:c==="collector"?3.6:2.0;
+
+function draw(){
+  const r = cv.getBoundingClientRect();
+  ctx.clearRect(0,0,r.width,r.height);
+  const {idx, m} = ranking();
+  const rankOf = new Array(N); idx.forEach((s,k)=>rankOf[s]=k);
+  // base roads
+  ctx.lineCap="round";
+  for (let i=0;i<N;i++){
+    const s=S[i], [x1,y1]=P(s.a), [x2,y2]=P(s.b);
+    let col;
+    if (state.view==="morth") col = morthSet.has(i) ? "#ff5a36" : "#323a4a";
+    else col = colorFor(rankOf[i]/N, state.view);
+    ctx.strokeStyle = col; ctx.lineWidth = width(s.cls) + (state.view!=="morth" && rankOf[i] < K ? 1.5 : 0);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  // near-miss dots (PreSpot view)
+  if (state.view==="prespot" && state.dots){
+    const d = state.day, lo = Math.max(0, d-14);
+    for (let i=0;i<N;i++){
+      const s=S[i]; const nb = sumTo(C.brakes[i], d, lo), ns = sumTo(C.swerves[i], d, lo);
+      if (!nb && !ns) continue;
+      const rr = rng(i*7919+1), [x1,y1]=P(s.a), [x2,y2]=P(s.b);
+      const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, nx=-dy/L, ny=dx/L;
+      const draw1 = (n, c) => { ctx.fillStyle=c; for(let k=0;k<n;k++){ const t=0.06+rr()*0.88, o=(rr()-0.5)*12; ctx.fillRect(x1+dx*t+nx*o-0.75, y1+dy*t+ny*o-0.75, 1.5, 1.5);} };
+      draw1(nb, "rgba(255,226,170,.75)"); draw1(ns, "rgba(222,180,255,.75)");
+    }
+  }
+  // top-k halo
+  if (state.view!=="morth"){
+    for (let k=0;k<K;k++){
+      const s=S[idx[k]], [x1,y1]=P(s.a), [x2,y2]=P(s.b);
+      ctx.strokeStyle="rgba(255,90,54,.22)"; ctx.lineWidth=width(s.cls)+9;
+      ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    }
+  }
+  // change alarms
+  for (let i=0;i<N;i++){
+    const s=S[i];
+    const show = state.view==="truth" ? (s.new_hazard && state.day>=C.hazard_day) : (s.alarm && state.day>=s.alarm && state.view==="prespot");
+    if (!show) continue;
+    const [x1,y1]=P(s.a), [x2,y2]=P(s.b), cx=(x1+x2)/2, cy=(y1+y2)/2;
+    const ph = (performance.now()/700)%1;
+    ctx.strokeStyle=`rgba(255,90,54,${1-ph})`; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(cx,cy,8+ph*18,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle="#ff5a36"; ctx.beginPath(); ctx.arc(cx,cy,5,0,Math.PI*2); ctx.fill();
+  }
+  // live test track
+  if (Object.keys(state.live).length){
+    for (const [i,n] of Object.entries(state.live)){
+      const s=S[i], [x1,y1]=P(s.a), [x2,y2]=P(s.b);
+      ctx.fillStyle="#3ccf7a"; ctx.font="600 12px -apple-system,Segoe UI,sans-serif";
+      ctx.fillText(`● live: ${n} near-miss${n>1?"es":""}`, (x1+x2)/2+10, (y1+y2)/2-10);
+    }
+  }
+  // selection
+  if (state.sel!==null){
+    const s=S[state.sel], [x1,y1]=P(s.a), [x2,y2]=P(s.b);
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=width(s.cls)+3; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]);
+  }
+  panel(idx, m, rankOf);
+}
+
+cv.addEventListener("click", e=>{
+  const r=cv.getBoundingClientRect(), px=e.clientX-r.left, py=e.clientY-r.top;
+  let best=null, bd=14;
+  for (let i=0;i<N;i++){
+    const [x1,y1]=P(S[i].a), [x2,y2]=P(S[i].b), dx=x2-x1, dy=y2-y1;
+    const t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy)));
+    const d=Math.hypot(px-(x1+t*dx), py-(y1+t*dy));
+    if (d<bd){bd=d;best=i;}
+  }
+  state.sel=best; draw();
+});
+
+// ---------- side panel
+function panel(idx, m, rankOf){
+  const d = state.day, lo=Math.max(0,d-90);
+  $("#daybig").innerHTML = `Day ${d}<small>of rider data${d>=C.hazard_day && state.view==="truth" ? " · 3 roads changed on day "+C.hazard_day : ""}</small>`;
+  let totalEv=0, totalPass=0;
+  for (let i=0;i<N;i++){ totalEv += sumTo(C.brakes[i],d,lo)+sumTo(C.swerves[i],d,lo); totalPass += sumTo(C.passes[i],d,lo)*S[i].len/1000; }
+  const listSize = state.view==="morth" ? C.morth.length : K;
+  const chosen = state.view==="morth" ? C.morth : idx.slice(0,K);
+  const found = chosen.filter(i=>truthTop.has(i)).length;
+  $("#kpis").innerHTML = `
+    <div class="kpi"><div class="v">${found} / ${K}</div><div class="l">truly most dangerous roads on this list</div></div>
+    <div class="kpi"><div class="v">${listSize}</div><div class="l">roads flagged ${state.view==="morth"?"(rule: ≥5 serious crashes in 3 yrs)":"(top 5%)"}</div></div>
+    <div class="kpi"><div class="v">${fmt(totalEv)}</div><div class="l">near-misses logged (90-day window)</div></div>
+    <div class="kpi"><div class="v">${fmt(totalPass)} km</div><div class="l">ridden by the fleet in that window</div></div>`;
+  $("#banner").innerHTML = {
+    prespot:`<span class="chip"><b>PreSpot</b> · ranked by expected near-misses a day among all traffic, from rider phones</span>`,
+    history:`<span class="chip"><b>Crash history</b> · 3 years of police-reported crashes; most roads have 0–2, so the ranking is noisy</span>`,
+    morth:`<span class="chip"><b>MoRTH rule</b> · a road becomes a black spot after ≥5 fatal/grievous crashes in 3 years</span>`,
+    truth:`<span class="chip"><b>Truth</b> · the simulator's hidden risk (expected serious crashes a year). Not available in real life</span>`}[state.view]
+    + (state.view==="prespot" ? `<span class="chip">dots = <b style="color:#ffe2aa">hard brakes</b> and <b style="color:#deb4ff">swerves</b> detected in the last 14 days</span>` : "");
+  $("#legend").innerHTML = state.view==="morth"
+    ? `<div><b style="color:#ff5a36">■</b> flagged black spot &nbsp; <b style="color:#323a4a">■</b> not flagged</div>`
+    : `<div>Rank on this map</div><div class="bar"></div><div class="row"><span>lower</span><span>top 30%</span><span>top 5% (halo)</span></div>
+       ${state.view==="prespot"?'<div style="margin-top:6px"><b style="color:#ff5a36">◎</b> change alarm: near-misses suddenly up on this road</div>':""}`;
+
+  // alerts
+  const alarms = S.filter(s=>s.alarm && s.alarm<=d).sort((a,b)=>a.alarm-b.alarm);
+  $("#alertsbox").innerHTML = state.view==="prespot" && alarms.length ? `<h3>Change alarms</h3><div class="alerts">${alarms.map(s=>`<div class="a" data-i="${s.id}"><b>Day ${s.alarm}</b> · ${s.name}<br><span style="color:var(--muted)">near-misses up sharply vs this road's own baseline: send for review</span></div>`).join("")}</div>` : "";
+  document.querySelectorAll(".alerts .a").forEach(el=>el.onclick=()=>{state.sel=+el.dataset.i; draw();});
+
+  $("#listtitle").textContent = {prespot:"Top hotspots (PreSpot)", history:"Most crashes, last 3 years", morth:"Official black spots", truth:"Truly most dangerous (simulation)"}[state.view];
+  const rows = (state.view==="morth" ? C.morth.slice().sort((a,b)=>S[b].serious3-S[a].serious3) : idx.slice(0,10));
+  $("#list").innerHTML = rows.length ? rows.slice(0,10).map((i,k)=>{
+    const s=S[i];
+    let right;
+    if (state.view==="prespot") right = `${fmt(C.scores[i][d-1],1)}/day<div class="conf" title="confidence it is a top-5% road"><i style="width:${C.conf[i][d-1]*100}%"></i></div>`;
+    else if (state.view==="history") right = `${s.crash3} crashes`;
+    else if (state.view==="morth") right = `${s.serious3} serious`;
+    else right = `${fmt(s.truth,2)}/yr`;
+    return `<div class="item ${state.sel===i?"sel":""}" data-i="${i}"><div class="n">${k+1}</div><div class="t">${s.name}<small>${s.cls}${truthTop.has(i)?" · truly top 5%":""}</small></div><div class="s">${right}</div></div>`;
+  }).join("") : `<div class="sub" style="color:var(--muted)">No road has met the rule yet.</div>`;
+  document.querySelectorAll(".item").forEach(el=>el.onclick=()=>{state.sel=+el.dataset.i; draw();});
+
+  // detail
+  if (state.sel===null) return;
+  const i=state.sel, s=S[i];
+  const nb=sumTo(C.brakes[i],d,lo), ns=sumTo(C.swerves[i],d,lo), np=sumTo(C.passes[i],d,lo);
+  $("#detail").innerHTML = `<h4>${s.name}</h4><div class="sub">${s.cls} · ${fmt(s.vol)} vehicles/day · ${s.len} m</div>
+   <div class="grid2">
+     <span>PreSpot rank</span><b>#${rankOfPrespot(i)} of ${N}</b>
+     <span>Confidence top 5%</span><b>${Math.round(C.conf[i][d-1]*100)}%</b>
+     <span>Near-misses / day (all traffic)</span><b>${fmt(C.scores[i][d-1],1)}</b>
+     <span>Fleet passes (window)</span><b>${fmt(np)}</b>
+     <span>Hard brakes</span><b>${nb}</b>
+     <span>Swerves</span><b>${ns}</b>
+     <span>Crashes, last 3 yrs</span><b>${s.crash3} (${s.serious3} serious)</b>
+     <span>MoRTH black spot</span><b>${morthSet.has(i)?"yes":"no"}</b>
+   </div>
+   <canvas class="spark" id="spark"></canvas>
+   <div class="note">Daily near-misses on this road (bars), day ${d} marked.${s.alarm?` Change alarm on day ${s.alarm}.`:""}</div>
+   <h3 style="margin-top:12px">Simulation ground truth</h3>
+   <div>${truthTop.has(i)?'<span class="pill hot">truly top-5% road</span>':'<span class="pill">not in true top 5%</span>'}
+   ${s.hazards.map(h=>`<span class="pill">${h.replaceAll("_"," ")}</span>`).join("")}
+   ${s.new_hazard?`<span class="pill hot">day ${C.hazard_day}: ${s.new_hazard}</span>`:""}</div>`;
+  spark(i);
+}
+function rankOfPrespot(i){ const d=state.day; const v=C.scores[i][d-1]; let r=1; for(let j=0;j<N;j++) if(C.scores[j][d-1]>v) r++; return r; }
+function spark(i){
+  const c=$("#spark"); if(!c) return; const r=c.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  c.width=r.width*dpr; c.height=r.height*dpr; const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
+  const v=C.brakes[i].map((b,k)=>b+C.swerves[i][k]); const mx=Math.max(3,...v); const w=r.width/DAYS;
+  for(let k=0;k<DAYS;k++){ g.fillStyle = k<state.day ? (k>=C.hazard_day && S[i].new_hazard ? "#ff5a36" : "#8b93a7") : "#2a3242"; const h=v[k]/mx*(r.height-6); g.fillRect(k*w, r.height-h, Math.max(1,w-1), h); }
+  g.strokeStyle="#fff"; g.beginPath(); g.moveTo(state.day*w, 0); g.lineTo(state.day*w, r.height); g.stroke();
+}
+
+// ---------- controls
+document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#views button").forEach(x=>x.classList.toggle("on", x===b)); state.view=b.dataset.v; draw(); });
+const dayEl=$("#day"); dayEl.max=DAYS;
+dayEl.oninput=()=>{ state.day=+dayEl.value; draw(); };
+let lastAlarmDay = 0;
+$("#play").onclick=()=>{ state.playing=!state.playing; $("#play").textContent = state.playing?"❚❚":"▶"; if(state.playing && state.day>=DAYS){state.day=1;} };
+setInterval(()=>{
+  if (state.playing){
+    state.day = Math.min(DAYS, state.day+1); dayEl.value=state.day;
+    S.forEach(s=>{ if (s.alarm===state.day) toast(`Change alarm · ${s.name}: near-misses up sharply vs its own baseline`); });
+    if (state.day>=DAYS){ state.playing=false; $("#play").textContent="▶"; }
+    draw();
+  }
+}, 160);
+(function anim(){ if (S.some(s=>s.alarm && s.alarm<=state.day) || state.view==="truth") draw(); setTimeout(()=>requestAnimationFrame(anim), 60); })();
+function toast(msg, cls){ const el=document.createElement("div"); el.textContent=msg; if(cls) el.style.cssText=cls; $("#toast").appendChild(el); setTimeout(()=>el.remove(), 5000); }
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(t){
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on", x.dataset.tab===t));
+  $("#map-tab").classList.toggle("on", t==="map"); $("#evidence").classList.toggle("on", t==="evidence"); $("#live").classList.toggle("on", t==="live");
+  if (t==="map") resize();
+}
+
+// ---------- evidence tab
+(function(){
+  const d=R.detector, h=R.head_to_head, nh=R.new_hazard;
+  const pc = x => Math.round(x*100)+"%";
+  $("#evidence").innerHTML = `
+  <div class="ev"><h2>Does it work? Results from ${h.runs} simulated cities</h2>
+  <p>Every method is scored against the simulator's hidden truth. The near-miss detector is tested on raw phone signals it was not tuned on. Full tables are in <code>outputs/results.md</code>.</p></div>
+  <div class="cards">
+    <div class="card"><div class="v">${pc(h.prespot_7d.recall.mean)}</div><div class="l">of the truly most dangerous 5% of roads found by PreSpot after <b>7 days</b> (crash history after 3 years: ${pc(h.crash_history.recall.mean)})</div></div>
+    <div class="card"><div class="v">${pc(h.morth_rule.recall.mean)}</div><div class="l">found by the MoRTH black-spot rule after 3 years (it flags only ${Math.round(h.morth_rule.size.mean)} roads)</div></div>
+    <div class="card"><div class="v">${nh.prespot_days.median} days</div><div class="l">median time for PreSpot to flag a road that just became ${nh.risk_multiplier}× more dangerous (MoRTH rule: ${nh.morth_months.median>=73?"over 6 years":nh.morth_months.median+" months"})</div></div>
+    <div class="card"><div class="v">${pc(d.hard_brake.recall)} / ${pc(d.swerve.recall)}</div><div class="l">hard-brake / swerve recall on raw phone data, precision ${pc(d.hard_brake.precision)} / ${pc(d.swerve.precision)}</div></div>
+  </div>
+  <div class="fig"><img src="${PRESPOT.imgs.capture}"></div>
+  <div class="fig"><img src="${PRESPOT.imgs.hazard}"></div>
+  <div class="fig"><img src="${PRESPOT.imgs.sensitivity}"></div>
+  <div class="fig"><img src="${PRESPOT.imgs.detector}"></div>`;
+})();
+
+// ---------- live field kit (only when served by prespot.server)
+(function(){
+  let seen = 0, ok = false;
+  async function poll(){
+    try{
+      const r = await fetch("/api/live?since="+seen, {cache:"no-store"});
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      if (!ok){ ok=true; $("#livestatus").classList.add("on"); $("#livestatus span").textContent="Connected to PreSpot server"; $("#feed").innerHTML=""; }
+      for (const e of j.events){
+        seen = Math.max(seen, e.seq);
+        const seg = (e.segment ?? C.live_segment);
+        state.live[seg] = (state.live[seg]||0)+1;
+        const line = document.createElement("div");
+        line.textContent = `${new Date(e.received*1000).toLocaleTimeString()}  ${e.device}  ${e.type}  TTC ${e.ttc_s?.toFixed?.(2) ?? "-"} s  dist ${e.dist_cm ?? "-"} cm  speed ${e.speed_cms ?? "-"} cm/s`;
+        $("#feed").prepend(line);
+        toast(`Live near-miss from ${e.device}: ${e.type.replace("_"," ")}${e.ttc_s?` (TTC ${e.ttc_s.toFixed(2)} s)`:""} → ${S[seg].name}`, "background:#13261c;border-color:#1f5236;color:#b6f0cc");
+      }
+      $("#livekpis").innerHTML = `<div class="kpi"><div class="v">${j.total}</div><div class="l">near-misses received from the car</div></div><div class="kpi"><div class="v">${j.devices.length}</div><div class="l">devices seen: ${j.devices.join(", ")||"none"}</div></div>`;
+      if (j.events.length) draw();
+    }catch(e){ /* opened as a file, or server not running */ }
+    setTimeout(poll, ok ? 1000 : 4000);
+  }
+  if (location.protocol.startsWith("http")) poll();
+})();
+
+// ---------- URL hash for scripted screenshots: #tab=map&view=prespot&day=30&sel=12
+function applyHash(){
+  const h = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+  if (h.view){ state.view=h.view; document.querySelectorAll("#views button").forEach(x=>x.classList.toggle("on", x.dataset.v===h.view)); }
+  if (h.day){ state.day=+h.day; dayEl.value=state.day; }
+  if (h.sel!==undefined) state.sel = h.sel==="top" ? ranking().idx[0] : +h.sel;
+  if (h.dots) state.dots = h.dots!=="0";
+  const cap = document.getElementById("caption");
+  if (h.cap){ cap.textContent = h.cap.replace("{day}", state.day); cap.style.display="block"; } else cap.style.display="none";
+  showTab(h.tab||"map");
+}
+window.addEventListener("hashchange", applyHash);
+window.addEventListener("resize", resize);
+applyHash(); resize();
+</script>
+</body>
+</html>

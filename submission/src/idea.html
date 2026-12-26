@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PreSpot: Idea Submission</title>
+<style>
+@page { size: A4; margin: 13mm 15mm 13mm 15mm; }
+* { box-sizing: border-box; }
+body { font: 10pt/1.42 -apple-system, "Helvetica Neue", Inter, Arial, sans-serif; color: #1d2433; margin: 0; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #e8590c; padding-bottom: 8px; margin-bottom: 12px; }
+h1 { font-size: 24pt; margin: 0; letter-spacing: -0.5px; }
+h1 span { color: #e8590c; }
+.sub { color: #5c6478; font-size: 11pt; margin-top: 2px; }
+.meta { text-align: right; color: #5c6478; font-size: 9pt; }
+.lede { font-size: 11.2pt; background: #fff4ec; border-left: 4px solid #e8590c; padding: 9px 12px; margin: 0 0 12px; }
+h2 { font-size: 11.5pt; margin: 11px 0 4px; break-after: avoid; display: flex; gap: 8px; align-items: baseline; }
+h2 b { background: #1d2433; color: #fff; border-radius: 4px; font-size: 9pt; padding: 1px 6px; }
+p { margin: 0 0 6px; }
+ul { margin: 0 0 6px; padding-left: 18px; }
+li { margin-bottom: 2px; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; break-inside: avoid; margin: 4px 0 6px; }
+th, td { border: 1px solid #dfe3ea; padding: 3px 7px; text-align: left; vertical-align: top; }
+th { background: #f3f5f8; font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.hl { background: #fff4ec; font-weight: 600; }
+.fig { margin: 6px 0; }
+.fig img { width: 100%; }
+.cap { font-size: 8.6pt; color: #5c6478; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.todo { background: #fff3bf; padding: 0 4px; border-radius: 3px; }
+.src { font-size: 8.3pt; color: #5c6478; }
+.src li { margin-bottom: 1px; word-break: break-all; }
+.avoid { break-inside: avoid; }
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>Pre<span>Spot</span></h1>
+    <div class="sub">Black spots, found from near-misses before anyone dies</div>
+  </div>
+  <div class="meta">Online Hackathon · Card 01: Idea submission<br>Team: <span class="todo">⟨team name⟩</span></div>
+</div>
+
+<p class="lede"><b>In one line:</b> PreSpot turns the phones delivery riders already carry into a road-safety sensor network. It detects hard braking and swerving, maps each near-miss to the road where it happened, and gives engineers a ranked list of dangerous roads within weeks. Today they wait three years for enough deaths to qualify a road as a black spot.</p>
+
+<h2><b>1</b> Theme</h2>
+<p><span class="todo">⟨Name the theme from the hackathon's three themes, e.g. "Safer roads and infrastructure" or "Technology and data for road safety"⟩</span>. PreSpot is a data-driven tool for finding and fixing dangerous road engineering early, with two-wheeler riders and pedestrians as the main beneficiaries.</p>
+
+<h2><b>2</b> Problem definition</h2>
+<p>India fixes dangerous roads only after they have killed people. A stretch of about 500 m becomes a <b>black spot</b>, and so qualifies for an engineering fix, only after <b>5 fatal or grievous crashes, or 10 deaths, in 3 calendar years</b>. Most city roads record just zero to two crashes in three years, so crash counts cannot separate a dangerous road from an unlucky one. A newly dangerous road (a diversion, a moved bus stop, a broken median) stays invisible for years.</p>
+
+<h2><b>3</b> Road users and place</h2>
+<ul>
+  <li><b>Who gets hurt:</b> two-wheeler riders (<b>44.8%</b> of India's road deaths in 2023) and pedestrians (<b>20.4%</b>).</li>
+  <li><b>Where:</b> urban and peri-urban arterials and collectors: unsignalised junctions, bus stops on the carriageway, school and market frontages, median gaps used for U-turns, poorly lit stretches.</li>
+  <li><b>When:</b> peak delivery and commuting hours and at night, when riders are fastest, most hurried and least visible.</li>
+</ul>
+
+<h2><b>4</b> Proposed solution</h2>
+<p>A software module inside delivery and bike-taxi apps reads the phone's accelerometer, gyroscope and GPS while the rider works. It flags <b>hard braking</b> (deceleration beyond 0.3 g, confirmed by a GPS speed drop) and <b>swerves</b> (an S-shaped yaw pattern). It works whatever way the phone is mounted, is designed for leaning two-wheelers, and ignores the rider picking up the phone. Events are matched to roughly 500 m road segments, the same unit as MoRTH black spots. Each segment gets an <b>empirical-Bayes risk score</b>: near-miss rate × traffic volume, shrunk toward its road class so quiet roads aren't over-flagged. Engineers see a ranked hotspot map with a confidence score per road, plus a <b>change alarm</b> (Poisson CUSUM) when a road's near-misses suddenly jump.</p>
+
+<h2><b>5</b> Novelty</h2>
+<table>
+  <tr><th></th><th>Today: MoRTH black spots</th><th>Hard-braking research (US)</th><th>PreSpot</th></tr>
+  <tr><td>Signal</td><td>police crash reports</td><td>car drivers (Android Auto)</td><td class="hl">delivery riders' phones</td></tr>
+  <tr><td>Time to flag a road</td><td>3+ years, after deaths</td><td>months</td><td class="hl">days to weeks</td></tr>
+  <tr><td>Road users covered</td><td>all</td><td>cars</td><td class="hl">two-wheelers first (45% of deaths)</td></tr>
+  <tr><td>Swerves</td><td>no</td><td>no (braking only)</td><td class="hl">yes: lean-aware yaw detection</td></tr>
+  <tr><td>Newly dangerous roads</td><td>invisible for years</td><td>not addressed</td><td class="hl">change alarm per road</td></tr>
+  <tr><td>Fits the government workflow</td><td>yes</td><td>no</td><td class="hl">yes: a "pre-black-spot" list on the same 500 m stretches</td></tr>
+</table>
+<p>Delivery fleets ride the same city roads all day, so a few hundred riders cover a district densely at no hardware cost. The output plugs into the existing black-spot process instead of replacing it, which is what MoRTH's 2021 circular on "advance action without waiting for black spots" asks for.</p>
+
+<h2><b>6</b> Road safety impact</h2>
+<p><b>Target outcome:</b> dangerous roads are fixed <b>years earlier</b>, before the five serious crashes the rule requires. In our proof of concept, PreSpot's top 5% of roads hold about <b>28%</b> of the next two years' serious crashes. If low-cost fixes cut crashes on treated roads by a quarter, treating that list would prevent about <b>7% of a zone's serious crashes</b> (0.28 × 0.25), on top of reaching newly dangerous roads in weeks.</p>
+<p><b>How we measure it:</b></p>
+<ul>
+  <li><b>Leading:</b> near-miss rate on treated roads before vs after the fix (visible within weeks).</li>
+  <li><b>Lagging:</b> serious crashes on treated roads vs matched untreated roads over 2 years, from iRAD/e-DAR police records (difference-in-differences).</li>
+  <li><b>Process:</b> days from first PreSpot alarm to fix; share of later official black spots that PreSpot flagged first.</li>
+</ul>
+
+<div>
+<h2><b>7</b> Evidence</h2>
+<ul>
+  <li><b>Scale of harm:</b> 4,80,583 crashes, 1,72,890 deaths and 4,62,825 injuries in 2023 (MoRTH, <i>Road Accidents in India 2023</i>).</li>
+  <li><b>The method lags by design:</b> the black-spot definition needs 5 serious crashes or 10 deaths in 3 years. MoRTH's own 2021 circular asks for action on accident spots without waiting for them to become black spots.</li>
+  <li><b>Near-misses predict crashes:</b> road segments with more hard-braking events have higher crash rates across road types (Li et al., 2026, California and Virginia data). Phone-detected hard braking correlates strongly with crashes (Google Research, 2022).</li>
+  <li><b>Our proof of concept</b> (40 simulated cities, each method scored against known true risk):</li>
+</ul>
+<table>
+  <tr><th>Method</th><th>Data needed</th><th>Roads flagged</th><th>Truly most dangerous roads found</th></tr>
+  <tr><td>MoRTH black-spot rule</td><td>3 years of crashes</td><td class="num">4</td><td class="num">13%</td></tr>
+  <tr><td>Crash-history ranking</td><td>3 years of crashes</td><td class="num">24</td><td class="num">62%</td></tr>
+  <tr class="hl"><td>PreSpot</td><td>7 days of rider data</td><td class="num">24</td><td class="num">60%</td></tr>
+  <tr class="hl"><td>PreSpot + crash history</td><td>30 days + 3 years</td><td class="num">24</td><td class="num">70%</td></tr>
+</table>
+<p>A road that suddenly becomes 2.5× more dangerous is flagged in a median of <b>32 days</b> (15 on arterials). The MoRTH rule takes over 6 years and misses 71% of such roads in that time. The detector scores 0.89 recall and 1.00 precision on hard brakes, and 0.98 / 0.99 on swerves, on 421 km of held-out raw sensor traces. The PoC also reports where PreSpot fails: if near-misses stop tracking crashes, and on rarely ridden roads.</p>
+<p><span class="todo">⟨Optional, strongly recommended: add one field observation, e.g. a photo and 10-minute near-miss count at a local junction known for close calls⟩</span></p>
+</div>
+
+<div>
+<h2><b>8</b> Feasibility</h2>
+<p><b>Who deploys it:</b> a city traffic police or municipal road-safety cell, or a Smart City SPV, as the user. A delivery or bike-taxi platform is the data partner: the module runs inside its rider app, with rider consent and anonymised, aggregated output. State bus and ambulance fleets are alternative sensor fleets. Results feed District Road Safety Committees and MoRTH's iRAD/e-DAR.</p>
+<table>
+  <tr><th>Item (6-month pilot, one city zone, about 200 km of road, 250 riders)</th><th>Rough cost</th></tr>
+  <tr><td>Cloud server and dashboard hosting</td><td class="num">₹1 lakh</td></tr>
+  <tr><td>Rider participation incentive (₹100 per rider per month; may be waived by the platform)</td><td class="num">₹1.5 lakh</td></tr>
+  <tr><td>Field validation: road safety audit of 30 flagged + 30 random roads</td><td class="num">₹2 lakh</td></tr>
+  <tr><td>App integration with the partner (engineering time)</td><td class="num">₹0.5–1 lakh</td></tr>
+  <tr class="hl"><td>Pilot total</td><td class="num">≈ ₹5–6 lakh</td></tr>
+</table>
+<p>No new hardware: the sensors are phones riders already carry. After the pilot, running costs are mainly hosting, about ₹2–3 lakh a year per city. Fixes use existing road-safety budgets, now spent earlier and on the right roads. <b>Status:</b> working software PoC (detector, ranking, change alarm, dashboard, 13 automated tests) and a hardware field-kit demo. Next: validate on real recorded rides and on iRAD crash data.</p>
+</div>
+
+<div>
+<p class="src"><b>Sources.</b></p>
+<ul class="src">
+  <li>MoRTH, Road Accidents in India 2023. morth.nic.in/sites/default/files/Road-Accident-in-India-2023-Publications.pdf</li>
+  <li>MoRTH circular 606.10 (09.09.2021), advance action for accident spots on NHs without waiting for them to become black spots; black-spot definition (about 500 m, 5 fatal/grievous crashes or 10 deaths in 3 years). morth.gov.in</li>
+  <li>Li et al. (2026), From Lagging to Leading: Validating Hard Braking Events as High-Density Indicators of Segment Crash Risk. arxiv.org/abs/2601.06327</li>
+  <li>Google Research (2022), Smartphone-based Hard-braking Event Detection at Scale for Road Safety Services. arxiv.org/abs/2202.01934</li>
+  <li>PreSpot proof of concept: all numbers reproducible with <code>python3 run_demo.py</code> (see the README).</li>
+</ul>
+</div>
+</body>
+</html>

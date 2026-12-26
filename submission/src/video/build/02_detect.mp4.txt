@@ -1,0 +1,3 @@
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/02_detect.png'
+duration 21.2684
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/02_detect.png'

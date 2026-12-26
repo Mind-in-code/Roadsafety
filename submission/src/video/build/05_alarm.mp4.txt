@@ -1,0 +1,59 @@
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_056.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_058.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_060.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_062.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_064.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_066.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_068.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_070.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_072.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_074.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_076.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_078.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_080.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_082.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_084.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_086.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_088.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_090.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_092.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_094.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_096.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_098.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'
+duration 0.4670
+file '/Users/kitty/Vibe coding/roadsafety/submission/src/video/build/05_alarm_100.png'

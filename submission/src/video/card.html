@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:#0f131a;color:#e9ecf2;font-family:-apple-system,"Helvetica Neue",Inter,Arial,sans-serif;overflow:hidden}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 140px}
+.wrap.img{justify-content:flex-start;padding-top:70px}
+.k{color:#ff6a3d;font-weight:700;letter-spacing:3px;font-size:26px;text-transform:uppercase;margin-bottom:22px}
+h1{font-size:76px;line-height:1.08;margin:0 0 26px;letter-spacing:-1.5px;max-width:1600px}
+.img h1{font-size:54px;margin-bottom:18px}
+.s{font-size:34px;color:#aeb5c5;max-width:1550px;line-height:1.35}
+.pic{margin-top:26px;background:#fff;border-radius:18px;padding:18px;display:inline-block;max-width:1640px}
+.pic.dark{background:transparent;padding:0}
+.pic img{display:block;max-width:1600px;max-height:720px}
+.logo{position:absolute;right:60px;bottom:44px;font-weight:800;font-size:30px;color:#fff}
+.logo span{color:#ff6a3d}
+.bar{position:absolute;left:0;top:0;height:10px;width:100%;background:#e8590c}
+.note{position:absolute;left:140px;bottom:48px;font-size:24px;color:#ffd43b}
+</style></head>
+<body>
+<div class="bar"></div>
+<div class="wrap" id="w"><div class="k" id="k"></div><h1 id="t"></h1><div class="s" id="s"></div><div class="pic" id="p" style="display:none"><img id="i"></div></div>
+<div class="note" id="n"></div>
+<div class="logo">Pre<span>Spot</span></div>
+<script>
+const h = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+k.textContent = h.k||""; t.textContent = h.t||""; s.textContent = h.s||""; n.textContent = h.n||"";
+if (h.img){ i.src = h.img; p.style.display="inline-block"; w.classList.add("img"); if (h.dark) p.classList.add("dark"); }
+</script>
+</body></html>
